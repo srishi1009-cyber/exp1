@@ -13,9 +13,9 @@
 <title>Rishi Expense Manager</title>
 
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
@@ -61,12 +61,10 @@ body {
   transition: background 0.25s ease, color 0.25s ease;
 }
 
-/* Apply chosen font colour across app text */
 body, h1, h2, h3, h4, p, span, div, label, strong, small, input, select, textarea, button {
   color: var(--font-color);
 }
 
-/* Keep solid accent buttons legible */
 .primary-btn, .primary-btn *,
 .quick-add, .quick-add *,
 .danger-btn, .danger-btn *,
@@ -80,13 +78,11 @@ button, input, select, textarea {
 
 .hidden { display: none !important; }
 
-/* LAYOUT */
 .app {
   display: flex;
   min-height: 100vh;
 }
 
-/* SIDEBAR */
 .sidebar {
   width: 260px;
   background: var(--surface);
@@ -218,7 +214,6 @@ button, input, select, textarea {
   background: var(--green);
 }
 
-/* MAIN AREA */
 .main-area {
   flex: 1;
   min-width: 0;
@@ -283,7 +278,6 @@ button, input, select, textarea {
   white-space: nowrap;
 }
 
-/* BUTTONS */
 .primary-btn, .quick-add {
   background: var(--accent);
   border: 0;
@@ -329,7 +323,6 @@ button, input, select, textarea {
   cursor: pointer;
 }
 
-/* CONTENT & PAGES */
 .content {
   padding: 18px;
   max-width: 1120px;
@@ -362,7 +355,6 @@ button, input, select, textarea {
   opacity: 0.78;
 }
 
-/* BALANCE & STAT CARDS */
 .balance-card {
   background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #091e3a));
   border-radius: 20px;
@@ -442,7 +434,6 @@ button, input, select, textarea {
 .report-card span { font-size: 26px; }
 .report-card small { display: block; opacity: 0.75; }
 
-/* PANELS & GRIDS */
 .dashboard-grid, .analytics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -478,7 +469,6 @@ button, input, select, textarea {
   opacity: 0.75;
 }
 
-/* FILTERS & FORMS */
 .filter-panel {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -536,7 +526,6 @@ input:focus, select:focus, textarea:focus {
   margin-bottom: 10px;
 }
 
-/* TRANSACTIONS */
 .transaction-item {
   display: flex;
   align-items: center;
@@ -566,7 +555,6 @@ input:focus, select:focus, textarea:focus {
 .transaction-amount.expense { color: var(--red); }
 .transaction-actions { display: flex; gap: 6px; }
 
-/* CHARTS & PROGRESS */
 .category-row, .chart-row { margin-bottom: 12px; }
 .category-top {
   display: flex;
@@ -616,12 +604,11 @@ input:focus, select:focus, textarea:focus {
   gap: 12px;
 }
 
-.feature-card, .category-card, .insight, .rishi-pro-card {
+.feature-card, .category-card, .insight {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 15px;
   padding: 14px;
-  margin-bottom: 10px;
 }
 
 .rishi-chip-row {
@@ -660,7 +647,6 @@ input:focus, select:focus, textarea:focus {
 }
 .empty-state span { display: block; font-size: 28px; margin-bottom: 6px; }
 
-/* MODALS & TOAST */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -729,7 +715,6 @@ input:focus, select:focus, textarea:focus {
   cursor: pointer;
 }
 
-/* FLOATING RISHI VOICE DJ */
 #rvdj-widget {
   position: fixed;
   right: 16px;
@@ -820,11 +805,10 @@ input:focus, select:focus, textarea:focus {
 </style>
 </head>
 
-<body>
+<body class="dark">
 
 <div class="app">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="logo">
@@ -860,7 +844,6 @@ input:focus, select:focus, textarea:focus {
     </div>
   </aside>
 
-  <!-- MAIN AREA -->
   <div class="main-area">
     <header class="topbar">
       <button class="hamburger" id="openSidebar">☰</button>
@@ -869,7 +852,7 @@ input:focus, select:focus, textarea:focus {
         <p id="pageSubtitle">Your financial overview</p>
       </div>
       <div class="top-actions">
-        <span class="current-date-pill" id="currentDateBadge">Sat, 19 Dec 2026</span>
+        <span class="current-date-pill" id="currentDateBadge">19 Dec 2026</span>
         <button class="secondary-btn" id="installAppBtn">Install</button>
         <button class="quick-add" id="quickAdd">+ Add</button>
       </div>
@@ -877,12 +860,11 @@ input:focus, select:focus, textarea:focus {
 
     <main class="content">
 
-      <!-- DASHBOARD -->
       <section class="page active" id="page-dashboard">
         <div class="welcome-row">
           <div>
             <h2>Financial Overview</h2>
-            <p id="dashboardDateLabel">Saturday, December 19, 2026 • Track your money in one place.</p>
+            <p id="dashboardDateLabel">19 December 2026 • Track your money in one place.</p>
           </div>
           <button class="primary-btn" id="dashboardAdd">+ Add Transaction</button>
         </div>
@@ -935,7 +917,6 @@ input:focus, select:focus, textarea:focus {
         </div>
       </section>
 
-      <!-- TRANSACTIONS -->
       <section class="page" id="page-transactions">
         <div class="section-title">
           <div><h2>Transaction Details</h2><p>Search, filter and sort all your transactions.</p></div>
@@ -958,7 +939,6 @@ input:focus, select:focus, textarea:focus {
         <div class="panel"><div id="transactionList"></div></div>
       </section>
 
-      <!-- ADD TRANSACTION -->
       <section class="page" id="page-add">
         <div class="section-title">
           <div><h2>Add Transaction</h2><p>Record your income or expense.</p></div>
@@ -985,7 +965,6 @@ input:focus, select:focus, textarea:focus {
         </div>
       </section>
 
-      <!-- DAILY -->
       <section class="page" id="page-daily">
         <div class="section-title">
           <div><h2>Daily Expenses</h2><p>View today's financial activity.</p></div>
@@ -1009,7 +988,6 @@ input:focus, select:focus, textarea:focus {
         <div class="panel"><div id="dailyList"></div></div>
       </section>
 
-      <!-- WEEKLY -->
       <section class="page" id="page-weekly">
         <div class="section-title">
           <div><h2>Weekly Summary</h2><p>Track your spending week by week.</p></div>
@@ -1031,7 +1009,6 @@ input:focus, select:focus, textarea:focus {
         </div>
       </section>
 
-      <!-- MONTHLY -->
       <section class="page" id="page-monthly">
         <div class="section-title">
           <div><h2>Monthly Summary</h2><p>Understand your monthly finances.</p></div>
@@ -1058,7 +1035,6 @@ input:focus, select:focus, textarea:focus {
         </div>
       </section>
 
-      <!-- ANALYTICS -->
       <section class="page" id="page-analytics">
         <div class="section-title"><div><h2>Analytics</h2><p>Understand your financial patterns.</p></div></div>
 
@@ -1071,7 +1047,6 @@ input:focus, select:focus, textarea:focus {
         <div class="panel"><div class="panel-header"><h2>Payment Method Breakdown</h2></div><div id="paymentMethodSummary"></div></div>
       </section>
 
-      <!-- BUDGETS -->
       <section class="page" id="page-budgets">
         <div class="section-title">
           <div><h2>Budgets</h2><p>Set limits for your spending.</p></div>
@@ -1080,7 +1055,6 @@ input:focus, select:focus, textarea:focus {
         <div id="budgetList" class="card-grid"></div>
       </section>
 
-      <!-- GOALS -->
       <section class="page" id="page-goals">
         <div class="section-title">
           <div><h2>Savings Goals</h2><p>Track what you are saving for.</p></div>
@@ -1089,7 +1063,6 @@ input:focus, select:focus, textarea:focus {
         <div id="goalList" class="card-grid"></div>
       </section>
 
-      <!-- RECURRING -->
       <section class="page" id="page-recurring">
         <div class="section-title">
           <div><h2>Recurring Payments</h2><p>Keep track of regular payments.</p></div>
@@ -1098,7 +1071,6 @@ input:focus, select:focus, textarea:focus {
         <div id="recurringList" class="card-grid"></div>
       </section>
 
-      <!-- CATEGORIES -->
       <section class="page" id="page-categories">
         <div class="section-title">
           <div><h2>Categories</h2><p>Organize your transactions.</p></div>
@@ -1107,7 +1079,6 @@ input:focus, select:focus, textarea:focus {
         <div id="categoryList" class="category-grid"></div>
       </section>
 
-      <!-- REPORTS -->
       <section class="page" id="page-reports">
         <div class="section-title"><div><h2>Reports</h2><p>Generate financial reports.</p></div></div>
 
@@ -1126,7 +1097,6 @@ input:focus, select:focus, textarea:focus {
         <div class="panel"><div class="panel-header"><h2>Report Preview</h2></div><div id="reportPreview"></div></div>
       </section>
 
-      <!-- BACKUP -->
       <section class="page" id="page-backup">
         <div class="section-title"><div><h2>Backup & Restore</h2><p>Protect your expense data.</p></div></div>
         <div class="backup-grid">
@@ -1136,7 +1106,6 @@ input:focus, select:focus, textarea:focus {
         </div>
       </section>
 
-      <!-- SETTINGS -->
       <section class="page" id="page-settings">
         <div class="section-title"><div><h2>Settings</h2><p>Customize your Expense Manager.</p></div></div>
 
@@ -1152,14 +1121,14 @@ input:focus, select:focus, textarea:focus {
           </div>
 
           <div class="setting-row">
-            <div><strong>App Theme Colour (Replaces Blue)</strong><p>Change all blue buttons, highlights, and progress bars.</p></div>
+            <div><strong>App Theme Colour (Replaces Blue)</strong><p>Change blue buttons, highlights, and progress bars.</p></div>
             <input type="color" id="appAccentColorPicker" value="#1683ff">
           </div>
 
           <div class="setting-row">
-            <div><strong>Whole App Font Colour</strong><p>Change the text colour across the entire app.</p></div>
-            <div style="display:flex;align-items:center;gap:8px">
-              <input type="color" id="appFontColorPicker" value="#0f172a">
+            <div><strong>Whole App Font Colour</strong><p>Change text colour across the entire app.</p></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <input type="color" id="appFontColorPicker" value="#f1f5f9">
               <button type="button" class="secondary-btn" id="blackFontBtn">Black Font</button>
               <button type="button" class="secondary-btn" id="resetFontColorBtn">Reset</button>
             </div>
@@ -1176,7 +1145,6 @@ input:focus, select:focus, textarea:focus {
   </div>
 </div>
 
-<!-- FLOATING RISHI VOICE DJ -->
 <div id="rvdj-widget">
   <div id="rvdj-card">
     <div class="rvdj-head">
@@ -1186,7 +1154,7 @@ input:focus, select:focus, textarea:focus {
         <button type="button" id="rvdjClose" style="background:none;border:0;cursor:pointer;font-size:15px">✕</button>
       </div>
     </div>
-    <div id="rvdj-heard">Sat, 19 Dec 2026</div>
+    <div id="rvdj-heard">19 Dec 2026</div>
     <div id="rvdj-reply">Ask me about your balance, budgets, goals, reports, or general questions.</div>
     <div class="rishi-chip-row">
       <button type="button" class="rishi-chip" data-ask="What is my current balance?">Balance</button>
@@ -1201,7 +1169,6 @@ input:focus, select:focus, textarea:focus {
   <button type="button" id="rvdj-fab" title="Rishi Voice DJ" aria-label="Rishi Voice DJ">🎤</button>
 </div>
 
-<!-- BALANCE MODAL -->
 <div class="modal-overlay" id="balanceModal">
   <div class="modal">
     <button class="close-modal" id="closeBalanceModal">×</button>
@@ -1215,29 +1182,18 @@ input:focus, select:focus, textarea:focus {
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast">Saved successfully</div>
 
 <script>
 "use strict";
 
-/* =========================================================
-   DATA & STORAGE
-   ========================================================= */
 const STORAGE_KEY = "rishi_expense_manager_v3";
 const EXTRA_KEY = "rishi_expense_extra_settings_v2";
 const DJ_LANG_KEY = "rishi_expense_dj_lang_v1";
 
 const defaultCategories = [
-  "Food & Dining",
-  "Transport",
-  "Shopping",
-  "Bills",
-  "Education",
-  "Entertainment",
-  "Health",
-  "Salary",
-  "Other"
+  "Food & Dining", "Transport", "Shopping", "Bills",
+  "Education", "Entertainment", "Health", "Salary", "Other"
 ];
 
 let state = {
@@ -1247,17 +1203,10 @@ let state = {
   goals: [],
   recurring: [],
   categories: [...defaultCategories],
-  settings: {
-    currency: "₹",
-    darkMode: true
-  }
+  settings: { currency: "₹", darkMode: true }
 };
 
-let extra = {
-  accentColor: "#1683ff",
-  fontColor: ""
-};
-
+let extra = { accentColor: "#1683ff", fontColor: "" };
 let editingId = null;
 let lastDeletedTransaction = null;
 
@@ -1272,16 +1221,10 @@ function loadData() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const data = JSON.parse(saved);
-      state = {
-        ...state,
-        ...data,
-        settings: { ...state.settings, ...(data.settings || {}) }
-      };
+      state = { ...state, ...data, settings: { ...state.settings, ...(data.settings || {}) } };
     }
     const savedExtra = localStorage.getItem(EXTRA_KEY);
-    if (savedExtra) {
-      extra = { ...extra, ...JSON.parse(savedExtra) };
-    }
+    if (savedExtra) extra = { ...extra, ...JSON.parse(savedExtra) };
   } catch (e) {
     console.error("Load error", e);
   }
@@ -1309,9 +1252,6 @@ function applyAppearance() {
   if ($("appAccentColorPicker")) $("appAccentColorPicker").value = accent;
 }
 
-/* =========================================================
-   HELPERS
-   ========================================================= */
 function money(value) {
   const num = Number(value) || 0;
   return state.settings.currency + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1397,9 +1337,6 @@ window.undoDeleteTransaction = function () {
   showToast("Transaction restored");
 };
 
-/* =========================================================
-   NAVIGATION
-   ========================================================= */
 const pageTitles = {
   dashboard: ["Dashboard", "Your financial overview"],
   transactions: ["Transactions", "Search, filter and manage transactions"],
@@ -1447,9 +1384,6 @@ function showPage(page) {
   if (renders[page]) renders[page]();
 }
 
-/* =========================================================
-   TRANSACTIONS & DASHBOARD
-   ========================================================= */
 function populateCategories() {
   $("category").innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
   $("categoryFilter").innerHTML = `<option value="all">All Categories</option>` + state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -1635,9 +1569,6 @@ function renderDashboard() {
   `;
 }
 
-/* =========================================================
-   DAILY, WEEKLY, MONTHLY & ANALYTICS
-   ========================================================= */
 function renderDaily() {
   const date = $("dailyDate").value || todayString();
   $("dailyDate").value = date;
@@ -1741,9 +1672,6 @@ function renderAnalytics() {
     : `<div class="empty-state">No payment method data yet.</div>`;
 }
 
-/* =========================================================
-   BUDGETS, GOALS, RECURRING, CATEGORIES & REPORTS
-   ========================================================= */
 function renderBudgets() {
   const c = $("budgetList");
   if (!state.budgets.length) {
@@ -1901,9 +1829,6 @@ function exportCSV() {
   showToast("CSV downloaded");
 }
 
-/* =========================================================
-   RISHI VOICE DJ
-   ========================================================= */
 let djLang = localStorage.getItem(DJ_LANG_KEY) || "en-US";
 
 function speakDj(msg) {
@@ -1946,9 +1871,6 @@ function answerExpenseDoubt(raw) {
   speakDj(isTa ? "இருப்பு, பட்ஜெட், சேமிப்பு இலக்குகள் அல்லது அறிக்கைகள் குறித்து கேட்கலாம்." : "Ask me about your balance, budgets, savings goals, reports, or settings.");
 }
 
-/* =========================================================
-   EVENTS & INIT
-   ========================================================= */
 function setupEvents() {
   $("openSidebar").onclick = () => $("sidebar").classList.add("open");
   $("closeSidebar").onclick = () => $("sidebar").classList.remove("open");
@@ -2118,7 +2040,6 @@ function setupEvents() {
     showToast("Default font colour restored");
   };
 
-  /* Voice DJ Events */
   $("rvdjLangToggle").textContent = djLang === "ta-IN" ? "தமிழ் / EN" : "EN / தமிழ்";
   $("rvdjLangToggle").onclick = () => {
     djLang = djLang === "ta-IN" ? "en-US" : "ta-IN";
@@ -2152,7 +2073,6 @@ function setupEvents() {
     try { rec.start(); } catch (_) {}
   };
 
-  /* Install Prompt */
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
@@ -2175,8 +2095,8 @@ function init() {
   populateCategories();
 
   const now = new Date();
-  $("currentDateBadge").textContent = now.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  $("dashboardDateLabel").textContent = now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " • Track your money in one place.";
+  $("currentDateBadge").textContent = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  $("dashboardDateLabel").textContent = now.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" }) + " • Track your money in one place.";
 
   $("currencySetting").value = state.settings.currency;
   $("date").value = todayString();
