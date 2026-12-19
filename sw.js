@@ -1,4 +1,4 @@
-const CACHE_NAME = "rishi-expense-manager-v7";
+const CACHE_NAME = "rishi-expense-manager-v10";
 
 const FILES_TO_CACHE = [
   "./",
