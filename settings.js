@@ -1,17 +1,18 @@
 /* =========================================================
    RISHI EXPENSE MANAGER      settings.js
-   App Appearance & Settings Controller
+   App Appearance, Colour & Install Helper
    ========================================================= */
 
 (function () {
     "use strict";
 
-    const SETTINGS_EXTRA_KEY = "rishi_expense_extra_settings_v1";
+    const SETTINGS_EXTRA_KEY = "rishi_expense_extra_settings_v2";
 
     const defaults = {
-        fontColor: "#f4fbff",
+        fontColor: "#000000",
         accentColor: "#1683ff",
-        fontScale: 1
+        fontScale: 1,
+        blackFontMode: false
     };
 
     function loadExtraSettings() {
@@ -33,24 +34,26 @@
 
     function applyExtraSettings() {
         const root = document.documentElement;
-        root.style.setProperty("--rishi-font-color", extra.fontColor || "inherit");
-        root.style.setProperty("--rishi-accent", extra.accentColor || "#1683ff");
+        const chosenAccent = extra.accentColor || "#1683ff";
+        const chosenFont = extra.fontColor || "#000000";
+
+        root.style.setProperty("--rishi-accent", chosenAccent);
+        root.style.setProperty("--accent", chosenAccent);
+        root.style.setProperty("--rishi-font-color", chosenFont);
         root.style.setProperty("--font-scale", String(extra.fontScale || 1));
 
+        document.body.classList.toggle("rishi-black-text", Boolean(extra.blackFontMode));
+
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme && extra.accentColor) {
-            metaTheme.content = extra.accentColor;
+        if (metaTheme) {
+            metaTheme.content = chosenAccent;
         }
 
         const fontPicker = document.getElementById("appFontColorPicker");
-        if (fontPicker && extra.fontColor) {
-            fontPicker.value = extra.fontColor;
-        }
+        if (fontPicker) fontPicker.value = chosenFont;
 
         const accentPicker = document.getElementById("appAccentColorPicker");
-        if (accentPicker && extra.accentColor) {
-            accentPicker.value = extra.accentColor;
-        }
+        if (accentPicker) accentPicker.value = chosenAccent;
     }
 
     function bindSettingsControls() {
@@ -60,7 +63,9 @@
 
         if (fontPicker) {
             fontPicker.addEventListener("input", e => {
-                extra.fontColor = e.target.value;
+                const picked = e.target.value;
+                extra.fontColor = picked;
+                extra.blackFontMode = picked.toLowerCase() === "#000000";
                 saveExtraSettings();
                 applyExtraSettings();
             });
@@ -68,7 +73,8 @@
 
         if (resetFontBtn) {
             resetFontBtn.addEventListener("click", () => {
-                extra.fontColor = defaults.fontColor;
+                extra.fontColor = "#000000";
+                extra.blackFontMode = true;
                 saveExtraSettings();
                 applyExtraSettings();
             });
