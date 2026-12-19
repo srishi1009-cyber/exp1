@@ -1,10 +1,12 @@
-const CACHE_NAME = "rishi-expense-manager-v3";
+const CACHE_NAME = "rishi-expense-manager-v6";
 
 const FILES_TO_CACHE = [
     "./",
     "./index.html",
     "./style.css",
     "./script.js",
+    "./settings.js",
+    "./voice-dj.js",
     "./manifest.json",
     "./icons/icon-192.png",
     "./icons/icon-512.png"
