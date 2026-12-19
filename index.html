@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +28,229 @@
     <!-- PDF LIBRARIES -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --rishi-font-color: inherit;
+            --rishi-accent: #1683ff;
+        }
+
+        body,
+        .app,
+        .main-area,
+        .content,
+        .page,
+        .panel,
+        .stat-card,
+        .period-card,
+        .summary-card,
+        .backup-card,
+        .settings-panel,
+        .form-panel,
+        .filter-panel,
+        .balance-card,
+        .menu-item,
+        h1, h2, h3, h4, p, span, div, label, strong, small, input, select, textarea {
+            color: var(--rishi-font-color);
+        }
+
+        .primary-btn,
+        .quick-add,
+        .primary-btn *,
+        .quick-add * {
+            color: #ffffff;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .current-date-pill {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            background: rgba(22, 131, 255, 0.12);
+            white-space: nowrap;
+        }
+
+        .mini-filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        .mini-filter-bar input,
+        .mini-filter-bar select {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: transparent;
+            min-width: 140px;
+        }
+
+        .rishi-pro-card {
+            border: 1px solid rgba(148, 163, 184, 0.32);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: rgba(148, 163, 184, 0.05);
+        }
+
+        .rishi-bar-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .rishi-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--rishi-accent);
+            transition: width 0.25s ease;
+        }
+
+        .rishi-bar-fill.over {
+            background: #e5484d;
+        }
+
+        .rishi-chip-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .rishi-chip {
+            border: 1px solid rgba(22, 131, 255, 0.45);
+            background: rgba(22, 131, 255, 0.14);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .rishi-undo-btn {
+            margin-left: 10px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #ffffff;
+            background: transparent;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* FLOATING RISHI VOICE DJ */
+        #rvdj-widget {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 45;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            max-width: calc(100vw - 32px);
+            pointer-events: none;
+        }
+
+        #rvdj-card {
+            pointer-events: auto;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            width: 315px;
+            max-width: calc(100vw - 88px);
+            padding: 13px 15px;
+            border-radius: 18px;
+            background: var(--card, #111827);
+            border: 1px solid #1683ff;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            font-size: 12.5px;
+        }
+
+        #rvdj-card.open {
+            display: flex;
+        }
+
+        .rvdj-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .rvdj-lang-btn {
+            border: 1px solid rgba(22, 131, 255, 0.5);
+            background: rgba(22, 131, 255, 0.16);
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .rvdj-ask {
+            display: flex;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .rvdj-ask input {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            background: transparent;
+            font-size: 12px;
+        }
+
+        .rvdj-ask button {
+            padding: 7px 12px;
+            border-radius: 999px;
+            border: 0;
+            background: #1683ff;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        #rvdj-fab {
+            pointer-events: auto;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 0;
+            background: #1683ff;
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            flex: none;
+            font-size: 20px;
+            box-shadow: 0 6px 20px rgba(22, 131, 255, 0.45);
+        }
+
+        #rvdj-widget.listening #rvdj-fab {
+            background: #e5484d;
+        }
+    </style>
 </head>
 
 <body>
@@ -141,6 +363,7 @@
             </div>
 
             <div class="top-actions">
+                <span class="current-date-pill" id="currentDateBadge">Sat, 19 Dec 2026</span>
                 <button class="quick-add" id="quickAdd">+ Add</button>
             </div>
 
@@ -154,7 +377,7 @@
                 <div class="welcome-row">
                     <div>
                         <h2>Financial Overview</h2>
-                        <p>Track your money in one place.</p>
+                        <p id="dashboardDateLabel">Saturday, December 19, 2026 • Track your money in one place.</p>
                     </div>
 
                     <button class="primary-btn" id="dashboardAdd">
@@ -215,7 +438,7 @@
                 <div class="period-grid">
 
                     <div class="period-card">
-                        <span>Today</span>
+                        <span>Today (19 Dec)</span>
                         <strong id="todayExpense">₹0.00</strong>
                         <small>Expenses</small>
                     </div>
@@ -423,12 +646,12 @@
 
                             <div class="form-group">
                                 <label>Date</label>
-                                <input type="date" id="date" required>
+                                <input type="date" id="date" value="2026-12-19" required>
                             </div>
 
                             <div class="form-group">
                                 <label>Time</label>
-                                <input type="time" id="time">
+                                <input type="time" id="time" value="09:29">
                             </div>
 
                             <div class="form-group full">
@@ -465,7 +688,19 @@
                         <p>View today's financial activity.</p>
                     </div>
 
-                    <input type="date" id="dailyDate" class="date-picker">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <input type="date" id="dailyDate" value="2026-12-19" class="date-picker">
+                        <button type="button" class="secondary-btn" id="dailyTodayBtn">Today</button>
+                    </div>
+                </div>
+
+                <div class="mini-filter-bar" id="dailyQuickBar">
+                    <input type="text" id="dailySearch" placeholder="Filter daily entries...">
+                    <select id="dailyTypeFilter">
+                        <option value="all">All Types</option>
+                        <option value="expense">Expenses</option>
+                        <option value="income">Income</option>
+                    </select>
                 </div>
 
                 <div class="summary-cards">
@@ -499,6 +734,10 @@
                         <h2>Weekly Summary</h2>
                         <p>Track your spending week by week.</p>
                     </div>
+                </div>
+
+                <div class="mini-filter-bar" id="weeklyQuickBar">
+                    <input type="text" id="weeklySearch" placeholder="Filter weekly breakdown...">
                 </div>
 
                 <div class="summary-cards">
@@ -540,7 +779,19 @@
                         <p>Understand your monthly finances.</p>
                     </div>
 
-                    <input type="month" id="monthlyMonth" class="date-picker">
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <input type="month" id="monthlyMonth" value="2026-12" class="date-picker">
+                        <button type="button" class="secondary-btn" id="monthlyCurrentBtn">This Month</button>
+                    </div>
+                </div>
+
+                <div class="mini-filter-bar" id="monthlyQuickBar">
+                    <input type="text" id="monthlySearch" placeholder="Filter monthly entries...">
+                    <select id="monthlyTypeFilter">
+                        <option value="all">All Types</option>
+                        <option value="expense">Expenses</option>
+                        <option value="income">Income</option>
+                    </select>
                 </div>
 
                 <div class="summary-cards">
@@ -608,6 +859,16 @@
                     <div id="incomeExpenseChart"></div>
                 </div>
 
+                <div class="panel" style="margin-top:16px">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Payment Method Breakdown</h2>
+                            <p>Totals by Cash, UPI, Cards, and Bank Transfer</p>
+                        </div>
+                    </div>
+                    <div id="paymentMethodSummary"></div>
+                </div>
+
             </section>
 
             <!-- BUDGETS -->
@@ -624,6 +885,7 @@
                     </button>
                 </div>
 
+                <div id="budgetProgressTracker"></div>
                 <div id="budgetList" class="card-grid"></div>
 
             </section>
@@ -642,6 +904,7 @@
                     </button>
                 </div>
 
+                <div id="goalProgressTracker"></div>
                 <div id="goalList" class="card-grid"></div>
 
             </section>
@@ -660,6 +923,7 @@
                     </button>
                 </div>
 
+                <div id="recurringQuickActions"></div>
                 <div id="recurringList" class="card-grid"></div>
 
             </section>
@@ -690,6 +954,14 @@
                         <h2>Reports</h2>
                         <p>Generate financial reports.</p>
                     </div>
+                </div>
+
+                <div class="mini-filter-bar" id="reportDateRangeBar">
+                    <label style="font-size:12px;font-weight:700">From:</label>
+                    <input type="date" id="reportStartDate" value="2026-12-01">
+                    <label style="font-size:12px;font-weight:700">To:</label>
+                    <input type="date" id="reportEndDate" value="2026-12-19">
+                    <button type="button" class="secondary-btn" id="applyReportRangeBtn">Update Preview</button>
                 </div>
 
                 <div class="report-actions">
@@ -804,6 +1076,27 @@
 
                     <div class="setting-row">
                         <div>
+                            <strong>Whole App Font Colour</strong>
+                            <p>Change the text colour across the entire app.</p>
+                        </div>
+
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                            <input type="color" id="appFontColorPicker" value="#f4fbff">
+                            <button type="button" class="secondary-btn" id="resetFontColorBtn">Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Accent Colour</strong>
+                            <p>Customize highlights, progress bars, and Voice DJ accent.</p>
+                        </div>
+
+                        <input type="color" id="appAccentColorPicker" value="#1683ff">
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
                             <strong>Dark Mode</strong>
                             <p>Switch between light and dark themes.</p>
                         </div>
@@ -821,6 +1114,32 @@
 
     </div>
 
+</div>
+
+<!-- FLOATING RISHI VOICE DJ -->
+<div id="rvdj-widget">
+    <div id="rvdj-card">
+        <div class="rvdj-head">
+            <span>✦ Rishi Voice DJ</span>
+            <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" class="rvdj-lang-btn" id="rvdjLangToggle">EN / தமிழ்</button>
+                <button type="button" id="rvdjClose" style="background:none;border:0;cursor:pointer;font-size:14px">✕</button>
+            </div>
+        </div>
+        <div id="rvdj-heard">Sat, 19 Dec 2026</div>
+        <div id="rvdj-reply">Ask me any doubt about budgets, goals, recurring payments, reports, backups, or settings.</div>
+        <div class="rishi-chip-row">
+            <button type="button" class="rishi-chip" data-ask="How do budgets work?">Budgets</button>
+            <button type="button" class="rishi-chip" data-ask="How do savings goals work?">Goals</button>
+            <button type="button" class="rishi-chip" data-ask="How do I export a report?">Reports</button>
+            <button type="button" class="rishi-chip" data-ask="How do I backup and restore data?">Backup</button>
+        </div>
+        <form class="rvdj-ask" id="rvdjForm">
+            <input type="text" id="rvdjInput" placeholder="Ask an expense doubt...">
+            <button type="submit">Ask</button>
+        </form>
+    </div>
+    <button type="button" id="rvdj-fab" title="Rishi Voice DJ" aria-label="Rishi Voice DJ">🎤</button>
 </div>
 
 <!-- BALANCE MODAL -->
@@ -876,6 +1195,400 @@
 
 <!-- MAIN JAVASCRIPT -->
 <script src="./script.js"></script>
+
+<!-- ENHANCEMENTS: DATE, FONT/ACCENT COLOUR, TRACKERS, REPORTS UNDO & RISHI VOICE DJ -->
+<script>
+(function () {
+    const FONT_KEY = "rishi_expense_font_color_v1";
+    const ACCENT_KEY = "rishi_expense_accent_color_v1";
+    const LANG_KEY = "rishi_expense_dj_lang_v1";
+
+    const fontPicker = document.getElementById("appFontColorPicker");
+    const resetFontBtn = document.getElementById("resetFontColorBtn");
+    const accentPicker = document.getElementById("appAccentColorPicker");
+
+    function applyFontColor(hex) {
+        if (hex) {
+            document.documentElement.style.setProperty("--rishi-font-color", hex);
+            if (fontPicker) fontPicker.value = hex;
+            try { localStorage.setItem(FONT_KEY, hex); } catch (_) {}
+        } else {
+            document.documentElement.style.setProperty("--rishi-font-color", "inherit");
+            try { localStorage.removeItem(FONT_KEY); } catch (_) {}
+        }
+    }
+
+    function applyAccentColor(hex) {
+        if (!hex) return;
+        document.documentElement.style.setProperty("--rishi-accent", hex);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = hex;
+        if (accentPicker) accentPicker.value = hex;
+        try { localStorage.setItem(ACCENT_KEY, hex); } catch (_) {}
+    }
+
+    try {
+        const savedFont = localStorage.getItem(FONT_KEY);
+        if (savedFont) applyFontColor(savedFont);
+        const savedAccent = localStorage.getItem(ACCENT_KEY);
+        if (savedAccent) applyAccentColor(savedAccent);
+    } catch (_) {}
+
+    if (fontPicker) fontPicker.addEventListener("input", e => applyFontColor(e.target.value));
+    if (resetFontBtn) resetFontBtn.addEventListener("click", () => applyFontColor(""));
+    if (accentPicker) accentPicker.addEventListener("input", e => applyAccentColor(e.target.value));
+
+    /* DATE SETUP */
+    const now = new Date();
+    const shortDate = now.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+    const fullDate = now.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+    const isoDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const isoMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+    const badge = document.getElementById("currentDateBadge");
+    if (badge) badge.textContent = shortDate;
+
+    const dashDate = document.getElementById("dashboardDateLabel");
+    if (dashDate) dashDate.textContent = `${fullDate} • Track your money in one place.`;
+
+    const dateInput = document.getElementById("date");
+    if (dateInput && !dateInput.value) dateInput.value = isoDate;
+
+    const dailyDateInput = document.getElementById("dailyDate");
+    if (dailyDateInput && !dailyDateInput.value) dailyDateInput.value = isoDate;
+
+    const monthlyMonthInput = document.getElementById("monthlyMonth");
+    if (monthlyMonthInput && !monthlyMonthInput.value) monthlyMonthInput.value = isoMonth;
+
+    const repStart = document.getElementById("reportStartDate");
+    const repEnd = document.getElementById("reportEndDate");
+    if (repStart && !repStart.value) repStart.value = `${isoMonth}-01`;
+    if (repEnd && !repEnd.value) repEnd.value = isoDate;
+
+    const dailyTodayBtn = document.getElementById("dailyTodayBtn");
+    if (dailyTodayBtn && dailyDateInput) {
+        dailyTodayBtn.addEventListener("click", () => {
+            dailyDateInput.value = isoDate;
+            dailyDateInput.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    }
+
+    const monthlyCurrentBtn = document.getElementById("monthlyCurrentBtn");
+    if (monthlyCurrentBtn && monthlyMonthInput) {
+        monthlyCurrentBtn.addEventListener("click", () => {
+            monthlyMonthInput.value = isoMonth;
+            monthlyMonthInput.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+    }
+
+    /* HELPER TO READ STORAGE ARRAYS SAFELY */
+    function readStorageArray(keys) {
+        for (const k of keys) {
+            try {
+                const raw = localStorage.getItem(k);
+                if (!raw) continue;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return { key: k, data: parsed };
+                if (parsed && typeof parsed === "object") {
+                    for (const v of Object.values(parsed)) {
+                        if (Array.isArray(v)) return { key: k, data: v };
+                    }
+                }
+            } catch (_) {}
+        }
+        return null;
+    }
+
+    function refreshEnhancements() {
+        const txFound = readStorageArray(["rishi_transactions", "transactions", "rishiExpenseTransactions", "expense_transactions"]);
+        const txs = txFound ? txFound.data : [];
+
+        /* PAYMENT METHOD BREAKDOWN */
+        const pmEl = document.getElementById("paymentMethodSummary");
+        if (pmEl) {
+            const byMethod = {};
+            txs.forEach(t => {
+                if (String(t.type || "").toLowerCase() !== "expense") return;
+                const m = t.paymentMethod || t.method || "Other";
+                byMethod[m] = (byMethod[m] || 0) + (Number(t.amount) || 0);
+            });
+            const keys = Object.keys(byMethod);
+            pmEl.innerHTML = keys.length
+                ? keys.map(m => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.2)"><strong>${m}</strong><span>₹${byMethod[m].toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span></div>`).join("")
+                : `<p style="opacity:0.75">Add expenses with payment methods to see method totals here.</p>`;
+        }
+
+        /* BUDGET PROGRESS BARS */
+        const budFound = readStorageArray(["rishi_budgets", "budgets", "rishiExpenseBudgets"]);
+        const budEl = document.getElementById("budgetProgressTracker");
+        if (budEl && budFound && budFound.data.length) {
+            const spentByCat = {};
+            txs.forEach(t => {
+                if (String(t.type || "").toLowerCase() === "expense") {
+                    const c = String(t.category || "General").toLowerCase();
+                    spentByCat[c] = (spentByCat[c] || 0) + (Number(t.amount) || 0);
+                }
+            });
+            budEl.innerHTML = budFound.data.map(b => {
+                const limit = Number(b.limit ?? b.amount ?? b.budget ?? 0) || 0;
+                const catName = b.category || b.name || "Category";
+                const spent = spentByCat[String(catName).toLowerCase()] || 0;
+                const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+                return `
+                    <div class="rishi-pro-card">
+                        <div style="display:flex;justify-content:space-between"><strong>${catName}</strong><span>${pct}% used</span></div>
+                        <div class="rishi-bar-track"><div class="rishi-bar-fill ${spent > limit ? "over" : ""}" style="width:${pct}%"></div></div>
+                        <small>Spent ₹${spent.toLocaleString("en-IN")} of ₹${limit.toLocaleString("en-IN")}</small>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* SAVINGS GOAL QUICK CONTRIBUTE */
+        const goalFound = readStorageArray(["rishi_goals", "goals", "rishiExpenseGoals"]);
+        const goalEl = document.getElementById("goalProgressTracker");
+        if (goalEl && goalFound && goalFound.data.length) {
+            goalEl.innerHTML = goalFound.data.map((g, idx) => {
+                const target = Number(g.target ?? g.targetAmount ?? g.amount ?? 1) || 1;
+                const saved = Number(g.saved ?? g.currentAmount ?? g.current ?? 0) || 0;
+                const pct = Math.min(100, Math.round((saved / target) * 100));
+                return `
+                    <div class="rishi-pro-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <strong>${g.title || g.name || "Goal"}</strong>
+                            <button type="button" class="rishi-chip rishi-add-goal-btn" data-gidx="${idx}">+ Add ₹500</button>
+                        </div>
+                        <div class="rishi-bar-track"><div class="rishi-bar-fill" style="width:${pct}%"></div></div>
+                        <small>₹${saved.toLocaleString("en-IN")} / ₹${target.toLocaleString("en-IN")} (${pct}%)</small>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /* RECURRING QUICK RECORD */
+        const recFound = readStorageArray(["rishi_recurring", "recurring", "recurringPayments", "rishiExpenseRecurring"]);
+        const recEl = document.getElementById("recurringQuickActions");
+        if (recEl && recFound && recFound.data.length) {
+            recEl.innerHTML = `<div class="rishi-pro-card"><strong>Quick Record Recurring Payment</strong><div class="rishi-chip-row">${
+                recFound.data.map((r, idx) => `<button type="button" class="rishi-chip rishi-rec-btn" data-ridx="${idx}">Record ${r.title || r.name || "Payment"} (₹${Number(r.amount || 0)})</button>`).join("")
+            }</div></div>`;
+        }
+    }
+
+    document.addEventListener("click", e => {
+        const goalBtn = e.target.closest(".rishi-add-goal-btn");
+        if (goalBtn) {
+            const goalFound = readStorageArray(["rishi_goals", "goals", "rishiExpenseGoals"]);
+            const i = Number(goalBtn.dataset.gidx);
+            if (goalFound && goalFound.data[i]) {
+                const curVal = Number(goalFound.data[i].saved ?? goalFound.data[i].currentAmount ?? goalFound.data[i].current ?? 0) || 0;
+                if ("saved" in goalFound.data[i]) goalFound.data[i].saved = curVal + 500;
+                else if ("currentAmount" in goalFound.data[i]) goalFound.data[i].currentAmount = curVal + 500;
+                else goalFound.data[i].current = curVal + 500;
+                localStorage.setItem(goalFound.key, JSON.stringify(goalFound.data));
+                refreshEnhancements();
+            }
+        }
+
+        const recBtn = e.target.closest(".rishi-rec-btn");
+        if (recBtn) {
+            const recFound = readStorageArray(["rishi_recurring", "recurring", "recurringPayments", "rishiExpenseRecurring"]);
+            const txFound = readStorageArray(["rishi_transactions", "transactions", "rishiExpenseTransactions", "expense_transactions"]);
+            const i = Number(recBtn.dataset.ridx);
+            if (recFound && recFound.data[i] && txFound) {
+                const rItem = recFound.data[i];
+                txFound.data.unshift({
+                    id: "tx_" + Date.now(),
+                    title: rItem.title || rItem.name || "Recurring Payment",
+                    type: rItem.type || "expense",
+                    amount: Number(rItem.amount || 0),
+                    category: rItem.category || "Bills",
+                    paymentMethod: rItem.paymentMethod || "UPI",
+                    date: isoDate,
+                    time: now.toTimeString().slice(0, 5),
+                    note: "Recorded from Recurring Payments"
+                });
+                localStorage.setItem(txFound.key, JSON.stringify(txFound.data));
+                refreshEnhancements();
+            }
+        }
+    });
+
+    /* UNDO TOAST ON DELETE */
+    let lastDeletedSnapshot = null;
+    const toastEl = document.getElementById("toast");
+    document.addEventListener("click", e => {
+        const delBtn = e.target.closest("[data-delete], .delete-btn, .btn-delete");
+        if (!delBtn) return;
+        const txFound = readStorageArray(["rishi_transactions", "transactions", "rishiExpenseTransactions", "expense_transactions"]);
+        if (txFound) {
+            lastDeletedSnapshot = { key: txFound.key, prev: JSON.parse(JSON.stringify(txFound.data)) };
+            if (toastEl) {
+                toastEl.innerHTML = `Deleted <button type="button" class="rishi-undo-btn" id="rishiUndoDeleteBtn">Undo</button>`;
+                toastEl.classList.add("show");
+            }
+        }
+        setTimeout(refreshEnhancements, 80);
+    }, true);
+
+    document.addEventListener("click", e => {
+        if (e.target && e.target.id === "rishiUndoDeleteBtn" && lastDeletedSnapshot) {
+            localStorage.setItem(lastDeletedSnapshot.key, JSON.stringify(lastDeletedSnapshot.prev));
+            lastDeletedSnapshot = null;
+            if (toastEl) toastEl.classList.remove("show");
+            location.reload();
+        }
+    });
+
+    /* RISHI VOICE DJ (EN / TAMIL + QUICK CHIPS) */
+    const fab = document.getElementById("rvdj-fab");
+    const card = document.getElementById("rvdj-card");
+    const closeBtn = document.getElementById("rvdjClose");
+    const langBtn = document.getElementById("rvdjLangToggle");
+    const form = document.getElementById("rvdjForm");
+    const input = document.getElementById("rvdjInput");
+    const heardEl = document.getElementById("rvdj-heard");
+    const replyEl = document.getElementById("rvdj-reply");
+    const widget = document.getElementById("rvdj-widget");
+
+    let djLang = "en-US";
+    try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang) djLang = savedLang;
+    } catch (_) {}
+
+    function updateDjLangLabel() {
+        if (langBtn) langBtn.textContent = djLang === "ta-IN" ? "தமிழ் / EN" : "EN / தமிழ்";
+    }
+    updateDjLangLabel();
+
+    if (langBtn) {
+        langBtn.addEventListener("click", () => {
+            djLang = djLang === "ta-IN" ? "en-US" : "ta-IN";
+            try { localStorage.setItem(LANG_KEY, djLang); } catch (_) {}
+            updateDjLangLabel();
+        });
+    }
+
+    function speakReply(text) {
+        if (replyEl) replyEl.textContent = text;
+        if (card) card.classList.add("open");
+        if ("speechSynthesis" in window) {
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = djLang;
+                window.speechSynthesis.speak(u);
+            } catch (_) {}
+        }
+    }
+
+    function answerExpenseDoubt(raw) {
+        const q = String(raw || "").toLowerCase().trim();
+        if (!q) return;
+        const isTa = djLang === "ta-IN";
+        if (heardEl) heardEl.textContent = isTa ? `கேள்வி: "${raw}"` : `You asked: "${raw}"`;
+
+        if (/(balance|amount i have|starting|இருப்பு)/.test(q)) {
+            speakReply(isTa
+                ? "தற்போதைய இருப்பு என்பது தொடக்கத் தொகை மற்றும் வரவு கூட்டி, செலவுகளைக் கழிப்பதாகும்."
+                : "Current Balance is your starting amount plus total income minus total expenses. Tap Edit Amount I Have on the Dashboard to update your base balance.");
+            return;
+        }
+        if (/(budget|limit|பட்ஜெட்)/.test(q)) {
+            speakReply(isTa
+                ? "பக்கவாட்டு மெனுவில் Budgets சென்று வகை வாரியாக செலவு வரம்புகளை அமைத்து கண்காணிக்கலாம்."
+                : "Open Budgets in the sidebar to set category spending limits and track your usage progress bar.");
+            return;
+        }
+        if (/(goal|saving|சேமிப்பு)/.test(q)) {
+            speakReply(isTa
+                ? "Savings Goals பிரிவில் இலக்குத் தொகையை அமைத்து சேமிப்பு முன்னேற்றத்தை பார்க்கலாம்."
+                : "Open Savings Goals in the sidebar to set target amounts, add savings, and track progress.");
+            return;
+        }
+        if (/(recurring|regular|மீண்டும்)/.test(q)) {
+            speakReply(isTa
+                ? "Recurring Payments பிரிவில் வழக்கமான கட்டணங்களை எளிதாகப் பதிவு செய்யலாம்."
+                : "Open Recurring Payments in the sidebar to track regular bills and record them in one tap.");
+            return;
+        }
+        if (/(report|pdf|csv|print|அறிக்கை)/.test(q)) {
+            speakReply(isTa
+                ? "Reports பிரிவில் தேதி வரம்பைத் தேர்ந்தெடுத்து PDF, CSV அல்லது Print அறிக்கையை எடுக்கலாம்."
+                : "Open Reports in the sidebar to pick a date range and export PDF, CSV, or print your report.");
+            return;
+        }
+        if (/(backup|restore|delete|data|காப்பு)/.test(q)) {
+            speakReply(isTa
+                ? "உங்கள் தரவு சாதனத்தில் சேமிக்கப்படுகிறது. Backup & Restore மூலம் JSON காப்பு எடுக்கலாம்."
+                : "Your data is stored locally on your device. Use Backup & Restore to export or restore a JSON backup.");
+            return;
+        }
+        if (/(font|colour|color|theme|dark|currency|எழுத்து|நிறம்)/.test(q)) {
+            speakReply(isTa
+                ? "Settings பிரிவில் நாணயம், Dark Mode மற்றும் முழு ஆப் எழுத்து நிறத்தை மாற்றலாம்."
+                : "Open Settings in the sidebar to change currency, Dark Mode, accent colour, or the whole app font colour.");
+            return;
+        }
+        speakReply(isTa
+            ? "செலவுகள், பட்ஜெட், சேமிப்பு இலக்குகள், அறிக்கைகள் மற்றும் காப்புப்பிரதி குறித்து என்னிடம் கேட்கலாம்."
+            : "I can clarify expenses, budgets, savings goals, recurring payments, reports, backups, and app settings.");
+    }
+
+    document.querySelectorAll(".rishi-chip[data-ask]").forEach(chip => {
+        chip.addEventListener("click", () => answerExpenseDoubt(chip.dataset.ask));
+    });
+
+    if (fab) {
+        fab.addEventListener("click", () => {
+            if (card) card.classList.add("open");
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                speakReply("Type your expense-manager question in the box below.");
+                return;
+            }
+            const rec = new SR();
+            rec.lang = djLang;
+            rec.onstart = () => {
+                if (widget) widget.classList.add("listening");
+                if (heardEl) heardEl.textContent = djLang === "ta-IN" ? "கேட்கிறேன்..." : "Listening...";
+            };
+            rec.onresult = e => {
+                const spoken = e.results[0][0].transcript;
+                answerExpenseDoubt(spoken);
+            };
+            rec.onend = () => {
+                if (widget) widget.classList.remove("listening");
+            };
+            try { rec.start(); } catch (_) {}
+        });
+    }
+
+    if (closeBtn && card) closeBtn.addEventListener("click", () => card.classList.remove("open"));
+    if (form && input) {
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const val = input.value.trim();
+            if (!val) return;
+            input.value = "";
+            answerExpenseDoubt(val);
+        });
+    }
+
+    refreshEnhancements();
+})();
+</script>
 
 <!-- SERVICE WORKER REGISTRATION -->
 <script>
