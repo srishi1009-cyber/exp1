@@ -47,6 +47,7 @@ let state = {
 
 
 let editingId = null;
+let lastDeletedTransaction = null;
 
 
 /* =========================================================
@@ -94,6 +95,18 @@ function loadData() {
 
         if (!Array.isArray(state.transactions)) {
             state.transactions = [];
+        }
+
+        if (!Array.isArray(state.budgets)) {
+            state.budgets = [];
+        }
+
+        if (!Array.isArray(state.goals)) {
+            state.goals = [];
+        }
+
+        if (!Array.isArray(state.recurring)) {
+            state.recurring = [];
         }
 
         if (!Array.isArray(state.categories)) {
@@ -326,12 +339,13 @@ function expensesFor(filterFunction) {
 
 
 /* =========================================================
-   TOAST
+   TOAST & UNDO
    ========================================================= */
 
 function showToast(message) {
 
     const toast = $("toast");
+    if (!toast) return;
 
     toast.textContent = message;
 
@@ -345,9 +359,60 @@ function showToast(message) {
         setTimeout(
             () => {
                 toast.classList.remove("show");
+                lastDeletedTransaction = null;
             },
-            2500
+            4000
         );
+
+}
+
+
+function showUndoToast(transaction) {
+
+    const toast = $("toast");
+    if (!toast) return;
+
+    lastDeletedTransaction = transaction;
+
+    toast.innerHTML = `Deleted "${escapeHtml(transaction.title)}" <button type="button" class="rishi-undo-btn" onclick="undoDeleteTransaction()">Undo</button>`;
+
+    toast.classList.add("show");
+
+    clearTimeout(
+        showToast.timer
+    );
+
+    showToast.timer =
+        setTimeout(
+            () => {
+                toast.classList.remove("show");
+                lastDeletedTransaction = null;
+            },
+            5000
+        );
+
+}
+
+
+function undoDeleteTransaction() {
+
+    if (!lastDeletedTransaction) {
+        return;
+    }
+
+    state.transactions.unshift(lastDeletedTransaction);
+    lastDeletedTransaction = null;
+
+    saveData();
+    renderDashboard();
+    renderTransactions();
+    renderDaily();
+    renderMonthly();
+
+    const toast = $("toast");
+    if (toast) toast.classList.remove("show");
+
+    showToast("Transaction restored");
 
 }
 
@@ -732,14 +797,6 @@ function deleteTransaction(id) {
         return;
     }
 
-    if (
-        !confirm(
-            `Delete "${transaction.title}"?`
-        )
-    ) {
-        return;
-    }
-
     state.transactions =
         state.transactions.filter(
             t => t.id !== id
@@ -751,9 +808,11 @@ function deleteTransaction(id) {
 
     renderTransactions();
 
-    showToast(
-        "Transaction deleted"
-    );
+    renderDaily();
+
+    renderMonthly();
+
+    showUndoToast(transaction);
 
 }
 
@@ -1469,11 +1528,26 @@ function renderDaily() {
     $("dailyDate").value =
         date;
 
+    const q = ($("dailySearch")?.value || "").trim().toLowerCase();
+    const typeFilter = $("dailyTypeFilter")?.value || "all";
 
-    const transactions =
+    let transactions =
         state.transactions.filter(
             t => t.date === date
         );
+
+    if (typeFilter !== "all") {
+        transactions = transactions.filter(t => t.type === typeFilter);
+    }
+
+    if (q) {
+        transactions = transactions.filter(t =>
+            t.title.toLowerCase().includes(q) ||
+            t.category.toLowerCase().includes(q) ||
+            (t.note || "").toLowerCase().includes(q) ||
+            (t.paymentMethod || "").toLowerCase().includes(q)
+        );
+    }
 
 
     const income =
@@ -1514,10 +1588,20 @@ function renderDaily() {
 
 function renderWeekly() {
 
-    const transactions =
+    const q = ($("weeklySearch")?.value || "").trim().toLowerCase();
+
+    let transactions =
         state.transactions.filter(
             t => isThisWeek(t.date)
         );
+
+    if (q) {
+        transactions = transactions.filter(t =>
+            t.title.toLowerCase().includes(q) ||
+            t.category.toLowerCase().includes(q) ||
+            (t.note || "").toLowerCase().includes(q)
+        );
+    }
 
 
     const income =
@@ -1558,10 +1642,17 @@ function renderWeekly() {
                 .slice(0, 10);
 
 
-        const amount =
-            expensesFor(
-                d => d === dateString
+        const dayTxs = state.transactions.filter(t => {
+            if (t.type !== "expense" || t.date !== dateString) return false;
+            if (!q) return true;
+            return (
+                t.title.toLowerCase().includes(q) ||
+                t.category.toLowerCase().includes(q) ||
+                (t.note || "").toLowerCase().includes(q)
             );
+        });
+
+        const amount = dayTxs.reduce((sum, t) => sum + Number(t.amount), 0);
 
 
         days.push({
@@ -1627,14 +1718,30 @@ function renderMonthly() {
     $("monthlyMonth").value =
         month;
 
+    const q = ($("monthlySearch")?.value || "").trim().toLowerCase();
+    const typeFilter = $("monthlyTypeFilter")?.value || "all";
 
-    const transactions =
+
+    let transactions =
         state.transactions.filter(
             t =>
                 t.date &&
                 t.date.slice(0, 7) ===
                 month
         );
+
+    if (typeFilter !== "all") {
+        transactions = transactions.filter(t => t.type === typeFilter);
+    }
+
+    if (q) {
+        transactions = transactions.filter(t =>
+            t.title.toLowerCase().includes(q) ||
+            t.category.toLowerCase().includes(q) ||
+            (t.note || "").toLowerCase().includes(q) ||
+            (t.paymentMethod || "").toLowerCase().includes(q)
+        );
+    }
 
 
     const income =
@@ -1680,6 +1787,45 @@ function renderAnalytics() {
     renderCategoryChart();
 
     renderIncomeExpenseChart();
+
+    renderPaymentMethodBreakdown();
+
+}
+
+
+function renderPaymentMethodBreakdown() {
+
+    const container = $("paymentMethodSummary");
+    if (!container) return;
+
+    const totals = {};
+    state.transactions
+        .filter(t => t.type === "expense")
+        .forEach(t => {
+            const method = t.paymentMethod || "Other";
+            totals[method] = (totals[method] || 0) + Number(t.amount);
+        });
+
+    const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) {
+        container.innerHTML = `<div class="empty-state">No expense payment method data yet.</div>`;
+        return;
+    }
+
+    const max = entries[0][1];
+    container.innerHTML = entries
+        .map(([method, amount]) => `
+            <div class="chart-row">
+                <div class="category-top">
+                    <span>${escapeHtml(method)}</span>
+                    <strong>${money(amount)}</strong>
+                </div>
+                <div class="progress">
+                    <div style="width:${(amount / max) * 100}%"></div>
+                </div>
+            </div>
+        `)
+        .join("");
 
 }
 
@@ -1928,8 +2074,13 @@ function renderBudgets() {
     const container =
         $("budgetList");
 
+    const tracker =
+        $("budgetProgressTracker");
+
 
     if (!state.budgets.length) {
+
+        if (tracker) tracker.innerHTML = "";
 
         container.innerHTML = `
 
@@ -1947,6 +2098,33 @@ function renderBudgets() {
         `;
 
         return;
+    }
+
+
+    if (tracker) {
+        tracker.innerHTML = state.budgets
+            .map(budget => {
+                const spent = totalExpenses(
+                    state.transactions.filter(
+                        t => t.category === budget.category && isThisMonth(t.date)
+                    )
+                );
+                const limit = Number(budget.amount) || 1;
+                const pct = Math.min(100, Math.round((spent / limit) * 100));
+                return `
+                    <div class="rishi-pro-card">
+                        <div style="display:flex;justify-content:space-between">
+                            <strong>${escapeHtml(budget.category)}</strong>
+                            <span>${pct}% used</span>
+                        </div>
+                        <div class="rishi-bar-track">
+                            <div class="rishi-bar-fill ${spent > limit ? "over" : ""}" style="width:${pct}%"></div>
+                        </div>
+                        <small>Spent ${money(spent)} of ${money(limit)} this month</small>
+                    </div>
+                `;
+            })
+            .join("");
     }
 
 
@@ -2037,13 +2215,31 @@ function deleteBudget(id) {
    GOALS
    ========================================================= */
 
+function contributeToGoal(id, delta = 500) {
+
+    const goal = state.goals.find(g => g.id === id);
+    if (!goal) return;
+
+    goal.saved = Math.max(0, Number(goal.saved || 0) + delta);
+    saveData();
+    renderGoals();
+    showToast(delta >= 0 ? `Added ${money(delta)} to ${goal.name}` : `Updated ${goal.name}`);
+
+}
+
+
 function renderGoals() {
 
     const container =
         $("goalList");
 
+    const tracker =
+        $("goalProgressTracker");
+
 
     if (!state.goals.length) {
+
+        if (tracker) tracker.innerHTML = "";
 
         container.innerHTML = `
 
@@ -2060,6 +2256,29 @@ function renderGoals() {
         `;
 
         return;
+    }
+
+
+    if (tracker) {
+        tracker.innerHTML = state.goals
+            .map(goal => {
+                const target = Number(goal.target) || 1;
+                const saved = Number(goal.saved) || 0;
+                const pct = Math.min(100, Math.round((saved / target) * 100));
+                return `
+                    <div class="rishi-pro-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                            <strong>${escapeHtml(goal.name)} (${pct}%)</strong>
+                            <button type="button" class="rishi-chip" onclick="contributeToGoal('${goal.id}', 500)">+ Add ₹500</button>
+                        </div>
+                        <div class="rishi-bar-track">
+                            <div class="rishi-bar-fill" style="width:${pct}%"></div>
+                        </div>
+                        <small>${money(saved)} saved of ${money(target)}</small>
+                    </div>
+                `;
+            })
+            .join("");
     }
 
 
@@ -2105,12 +2324,21 @@ function renderGoals() {
 
                         </div>
 
-                        <button
-                            class="danger-btn"
-                            onclick="deleteGoal('${goal.id}')"
-                        >
-                            Delete
-                        </button>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                            <button
+                                class="secondary-btn"
+                                onclick="contributeToGoal('${goal.id}', 500)"
+                            >
+                                + ₹500
+                            </button>
+
+                            <button
+                                class="danger-btn"
+                                onclick="deleteGoal('${goal.id}')"
+                            >
+                                Delete
+                            </button>
+                        </div>
 
                     </div>
 
@@ -2140,13 +2368,44 @@ function deleteGoal(id) {
    RECURRING
    ========================================================= */
 
+function recordRecurringPayment(id) {
+
+    const item = state.recurring.find(r => r.id === id);
+    if (!item) return;
+
+    state.transactions.unshift({
+        id: Date.now().toString(),
+        title: item.name,
+        type: "expense",
+        amount: Number(item.amount) || 0,
+        category: state.categories.includes("Bills") ? "Bills" : (state.categories[0] || "Other"),
+        paymentMethod: "UPI",
+        date: todayString(),
+        time: new Date().toTimeString().slice(0, 5),
+        note: `Recurring (${item.frequency})`
+    });
+
+    saveData();
+    updateBalanceDisplay();
+    renderDashboard();
+    renderRecurring();
+    showToast(`Recorded "${item.name}"`);
+
+}
+
+
 function renderRecurring() {
 
     const container =
         $("recurringList");
 
+    const quickBox =
+        $("recurringQuickActions");
+
 
     if (!state.recurring.length) {
+
+        if (quickBox) quickBox.innerHTML = "";
 
         container.innerHTML = `
 
@@ -2167,6 +2426,20 @@ function renderRecurring() {
     }
 
 
+    if (quickBox) {
+        quickBox.innerHTML = `
+            <div class="rishi-pro-card">
+                <strong>One-Tap Record</strong>
+                <div class="rishi-chip-row">
+                    ${state.recurring
+                        .map(item => `<button type="button" class="rishi-chip" onclick="recordRecurringPayment('${item.id}')">Record ${escapeHtml(item.name)} (${money(item.amount)})</button>`)
+                        .join("")}
+                </div>
+            </div>
+        `;
+    }
+
+
     container.innerHTML =
         state.recurring.map(
             item => `
@@ -2184,12 +2457,21 @@ function renderRecurring() {
                         ${escapeHtml(item.frequency)}
                     </p>
 
-                    <button
-                        class="danger-btn"
-                        onclick="deleteRecurring('${item.id}')"
-                    >
-                        Delete
-                    </button>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                        <button
+                            class="primary-btn"
+                            onclick="recordRecurringPayment('${item.id}')"
+                        >
+                            Record Now
+                        </button>
+
+                        <button
+                            class="danger-btn"
+                            onclick="deleteRecurring('${item.id}')"
+                        >
+                            Delete
+                        </button>
+                    </div>
 
                 </div>
 
@@ -2258,16 +2540,26 @@ function renderCategories() {
    REPORTS
    ========================================================= */
 
+function getReportRangeTransactions() {
+
+    const start = $("reportStartDate")?.value || "";
+    const end = $("reportEndDate")?.value || "";
+
+    return [...state.transactions]
+        .filter(t => {
+            if (start && t.date < start) return false;
+            if (end && t.date > end) return false;
+            return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+}
+
+
 function renderReports() {
 
     const transactions =
-        [...state.transactions]
-            .sort(
-                (a, b) =>
-                    b.date.localeCompare(
-                        a.date
-                    )
-            );
+        getReportRangeTransactions();
 
 
     $("reportPreview").innerHTML = `
@@ -2282,16 +2574,16 @@ function renderReports() {
             </div>
 
             <div class="summary-card">
-                <span>Total Income</span>
+                <span>Range Income</span>
                 <strong>
-                    ${money(totalIncome())}
+                    ${money(totalIncome(transactions))}
                 </strong>
             </div>
 
             <div class="summary-card">
-                <span>Total Expenses</span>
+                <span>Range Expenses</span>
                 <strong>
-                    ${money(totalExpenses())}
+                    ${money(totalExpenses(transactions))}
                 </strong>
             </div>
 
@@ -2301,10 +2593,12 @@ function renderReports() {
         <div class="transaction-list">
 
             ${
-                transactions
-                    .slice(0, 10)
-                    .map(transactionHTML)
-                    .join("")
+                transactions.length
+                    ? transactions
+                        .slice(0, 15)
+                        .map(transactionHTML)
+                        .join("")
+                    : `<div class="empty-state">No transactions in this date range.</div>`
             }
 
         </div>
@@ -2340,13 +2634,7 @@ function exportPDF() {
 
 
     const transactions =
-        [...state.transactions]
-            .sort(
-                (a, b) =>
-                    b.date.localeCompare(
-                        a.date
-                    )
-            );
+        getReportRangeTransactions();
 
 
     doc.setFontSize(20);
@@ -2390,7 +2678,7 @@ function exportPDF() {
 
     doc.text(
         "Total Income: " +
-        money(totalIncome()),
+        money(totalIncome(transactions)),
         14,
         52
     );
@@ -2398,7 +2686,7 @@ function exportPDF() {
 
     doc.text(
         "Total Expenses: " +
-        money(totalExpenses()),
+        money(totalExpenses(transactions)),
         14,
         59
     );
@@ -2518,6 +2806,8 @@ function exportPDF() {
 
 function exportCSV() {
 
+    const rangeTransactions = getReportRangeTransactions();
+
     const rows = [
 
         [
@@ -2530,7 +2820,7 @@ function exportCSV() {
             "Note"
         ],
 
-        ...state.transactions.map(
+        ...rangeTransactions.map(
             t => [
                 t.date,
                 t.title,
@@ -3211,6 +3501,27 @@ function setupEvents() {
             renderDaily
         );
 
+    $("dailySearch")
+        ?.addEventListener(
+            "input",
+            renderDaily
+        );
+
+    $("dailyTypeFilter")
+        ?.addEventListener(
+            "change",
+            renderDaily
+        );
+
+
+    /* Weekly */
+
+    $("weeklySearch")
+        ?.addEventListener(
+            "input",
+            renderWeekly
+        );
+
 
     /* Monthly */
 
@@ -3218,6 +3529,27 @@ function setupEvents() {
         .addEventListener(
             "change",
             renderMonthly
+        );
+
+    $("monthlySearch")
+        ?.addEventListener(
+            "input",
+            renderMonthly
+        );
+
+    $("monthlyTypeFilter")
+        ?.addEventListener(
+            "change",
+            renderMonthly
+        );
+
+
+    /* Reports Date Range */
+
+    $("applyReportRangeBtn")
+        ?.addEventListener(
+            "click",
+            renderReports
         );
 
 
